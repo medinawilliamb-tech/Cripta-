@@ -3171,7 +3171,7 @@ const conArte=q=>q in CARA42;
 /* quien habla, en grande, a un lado de las escenas con personajes pequeños */
 function hablante42(g,W,H,q,t,a){if(!conArte(q))return;const alto=H>W?W*1.05:H*.84,X=H>W?W*.62:W*.79,k=Math.min(1,a/.6),e=k*k*(3-2*k);pint42(g,q,X+(1-e)*50,H>W?H*.76:H+6,alto,t,e)}
 /* las pinturas se van preparando de una en una mientras está en el menú */
-{const cola=Object.keys(CARA42);const paso=()=>{if(!cola.length)return;if(!on&&!play)pintado(cola.shift());setTimeout(paso,350)};setTimeout(paso,1200)}
+{const cola=matchMedia('(pointer:coarse)').matches?[]:Object.keys(CARA42);const paso=()=>{if(!cola.length)return;if(!on&&!play)pintado(cola.shift());setTimeout(paso,350)};setTimeout(paso,1200)}
 /* ---------- las escenas ---------- */
 function escena38(g,W,H,type,h,t,a){const m=W/2,tall=H>W,gy=Math.round(H*(tall?.6:.64)),u=Math.min(W,H*.9),sv=k=>Math.min(1,Math.max(0,k)),suave=k=>{k=sv(k);return k*k*(3-2*k)};
  const habla=play?quien38(play.list[play.i][1]):'';const cam=(z,dx,dy)=>{g.translate(m,H*.45);g.scale(z,z);g.translate(-m+dx,-H*.45+dy)};
@@ -4430,7 +4430,7 @@ art38Cine=(gg,type,h,t)=>{const vw=innerWidth,vh=innerHeight,tall=vh>vw;let W=Ma
  if(play.corta&&a>4.2)setTimeout(()=>{if(play&&play.corta)close()},0)};
 let k43p=null,tr=0;
 /* preparar los retratos de a poco mientras esta en el menu */
-const cola=['corona','aldric','korg','orin','golem','lich','vorath','edran','nia','lia'];const paso=()=>{if(!cola.length)return;if(!on&&!play){const n=cola.shift();try{cuerpo(n);FON(n=='golem'?1:0)}catch(e){console.error(e)}}setTimeout(paso,500)};setTimeout(paso,2500);
+const cola=matchMedia('(pointer:coarse)').matches?[]:['corona','aldric','korg','orin','golem','lich','vorath','edran','nia','lia'];const paso=()=>{if(!cola.length)return;if(!on&&!play){const n=cola.shift();try{cuerpo(n);FON(n=='golem'?1:0)}catch(e){console.error(e)}}setTimeout(paso,500)};setTimeout(paso,2500);
 PRE43={cuerpo,TOMA,pose}})();
 {const prev=art;art=function(cg_,type,h,t){if(cg_.canvas!==cc||!play)return prev(cg_,type,h,t);const m=/^hero(\d)$/.exec(type);if(m){type='hero';h=+m[1]}
  if(type.startsWith('kill:')){const id=type.slice(5);if(id=='golem'||id=='lich'||id=='vorath'){if(!play.list[play.i][3])play.list[play.i][3]={toma:'caida',q:id}}else return prev(cg_,type,h,t)}
@@ -4566,7 +4566,8 @@ const gen45=gen;gen=function(){const r=gen45.apply(this,arguments),j=jefeDe();if
 let tapado=0;const dr45=draw;draw=function(){if(play){if(++tapado>3)return}else tapado=0;dr45()};
 /* ---- minimapa: se repinta 12 veces por segundo, no 60 ---- */
 const rad=radar,rc=document.createElement('canvas'),rg=rc.getContext('2d'),AN=176,AL=178;let rt=0,rk2='';
-radar=function(){if(bigMap){rt=0;return rad()}const W=c.width,t=performance.now(),k=W+'|'+S.n+'|'+S.sel;
+/* el mapa grande lo pinta la pantalla nueva: aquí ya no se dibuja el antiguo debajo */
+radar=function(){if(bigMap){rt=0;return}const W=c.width,t=performance.now(),k=W+'|'+S.n+'|'+S.sel;
  if(rc.width!=AN){rc.width=AN;rc.height=AL}
  if(t-rt>80||k!=rk2){rt=t;rk2=k;const main=x;x=rg;rg.setTransform(1,0,0,1,0,0);rg.clearRect(0,0,AN,AL);rg.translate(AN-W,0);try{rad()}finally{x=main}}
  x.drawImage(rc,W-AN,0)};
@@ -5993,10 +5994,10 @@ function prepara(){sem=7;cielo=lienzo55(W,H);let g=cielo.getContext('2d');const 
  for(const[dx,dy]of[[-530,6],[530,6],[-350,55],[360,55]]){const X=cx+dx*U,Y=gy+dy*U-20*U;g.strokeStyle='#05030a';g.lineWidth=9*U;g.beginPath();g.moveTo(X,Y+40*U);g.lineTo(X+8*U,Y-60*U);g.moveTo(X-14*U,Y-40*U);g.lineTo(X+28*U,Y-36*U);g.stroke()}
  const v=g.createRadialGradient(cx,H*.45,H*.4,cx,H*.45,Math.max(W,H)*.75);v.addColorStop(0,'#0000');v.addColorStop(1,'#000b');g.globalCompositeOperation='source-atop';g.fillStyle=v;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
 const FRASES={aldric:['¡Mi espada es suya!','¡Por el rey Edran!','No bajaré la guardia.'],korg:['¡Por Nia!','¡Que vengan todos!','El norte no se rinde.'],orin:['Lía... ya voy.','Lo que encendí, lo apagaré.','Paciencia, muchacho.'],golem:['¡NADIE... PASA!'],lich:['Otro cuerpo para mi colección.'],vorath:['Te estaba esperando.','La corona tiene hambre.']};
-let vistas=0,tapado=false;
+let vistas=0,tapado=false;const TOQUE55=matchMedia('(pointer:coarse)').matches;
 const cubierto=()=>{const e=document.elementFromPoint(innerWidth/2,innerHeight/2);return !!e&&!$('st').contains(e)};
 menu22=function(t){if(vistas++%6==0)tapado=cubierto();if(tapado&&fondo)return;const d=Math.min(1.25,devicePixelRatio||1),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(mc.width!=w||mc.height!=h){mc.width=w;mc.height=h}W=w;H=h;
- if(fondo&&fondo.width==W&&fondo.height==H&&t>prevT&&t-prevT<.015)return;
+ if(fondo&&fondo.width==W&&fondo.height==H&&t>prevT&&t-prevT<(TOQUE55?.03:.015))return;
  const dt=Math.min(.1,Math.max(0,t-prevT));prevT=t;
  const s1=$('s1').getBoundingClientRect();if(s1.height>10){const ng=Math.round((s1.top-14)*d);if(Math.abs(ng-gy)>6)gy=ng}else if(!gy)gy=Math.round(H*.74);
  const alto=H>W;U=Math.max(.3,Math.min(W/(alto?760:1150),(gy-10*d)/(alto?640:570)));
@@ -8080,6 +8081,8 @@ function elige(){let mejor=null;for(const P of PANT){if(P.cuando()&&(!mejor||P.z
 function pinta(){const oc=ocupado(),P=oc?null:elige();
  /* todo menú viejo abierto queda oculto, esté arriba o debajo */
  const vis=oc?[]:PANT.filter(q=>q.cuando());for(const q of PANT)if(!vis.includes(q))q.tapa?.(false);for(const q of vis)q.tapa?.(true);
+ /* tapar y destapar son cambios propios: no deben pedir otro repintado (pintaba el menú en cada cuadro) */
+ for(const o of OJOS70)o.takeRecords();
  if(P!==activa){activa?.sale?.();activa=P;ultimo='';esc70.scrollTop=0}
  if(!P){if(raiz.style.display!=='none'){raiz.style.display='none';esc70.innerHTML='';H7=[]}return}
  H7=[];let html;try{html=P.pinta()}catch(e){console.error(e);P.tapa?.(false);raiz.style.display='none';return}
@@ -8094,7 +8097,7 @@ let tA=0,tP=0;
 function reloj70(now){requestAnimationFrame(reloj70);
  if(pendiente||now-tP>150){tP=now;pendiente=false;pinta();activa?.tic?.(esc70)}
  if(activa&&now-tA>66){tA=now;anima(now/1000);activa.vivo?.(esc70)}}
-const vigila=el=>new MutationObserver(sucio).observe(el,{attributes:true,attributeFilter:['style','class'],childList:true,subtree:true,characterData:true});
+const OJOS70=[];const vigila=el=>{const o=new MutationObserver(sucio);OJOS70.push(o);o.observe(el,{attributes:true,attributeFilter:['style','class'],childList:true,subtree:true,characterData:true})};
 /* vestir un contenedor viejo: se oculta a la vista pero sigue haciendo su trabajo */
 const viste=(el,o)=>{vigila(el);return pantalla(Object.assign({cuando:()=>visible(el),tapa:v=>el.classList.toggle('tapado70',v),el},o))};
 /* ================= MENÚ PRINCIPAL (diseño 01) ================= */
@@ -8727,6 +8730,10 @@ const oculto=el=>el.classList.contains('tapado70');
  const sc=scene;scene=function(){if(!on&&!play&&activa&&!activa.libre){requestAnimationFrame(scene);return}sc()};}
 if(typeof bucle58=='function'){const b=bucle58;bucle58=function(ms){if(oculto($7('al'))){raf58=0;return}b(ms)}}
 window.UI70={estado:()=>activa&&PANT.indexOf(activa),refresca:sucio};requestAnimationFrame(reloj70);
+
+/* en pantallas chicas el juego marca <body class="mini">, y ese nombre chocaba con las tarjetas
+   «.mini» del mercader: le ponían a toda la página un marco claro y un relleno */
+st70.textContent+=`body.mini{display:block;border:0;border-radius:0;padding:0;outline:0}`;
 
 })();
 
